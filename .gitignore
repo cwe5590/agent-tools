@@ -154,3 +154,4 @@ dags/ml/tmp*
 .databricks
 bin/response.json
 mlruns
+node_modules/
