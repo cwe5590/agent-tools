@@ -1,0 +1,31 @@
+[project]
+name = "browser-tools"
+version = "1.0.0"
+description = "Minimal CDP tools for collaborative site exploration"
+authors = [
+    {name = "Mario Zechner"},
+]
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "playwright>=1.40.0",
+    "readability-lxml>=0.8.1",
+    "html2text>=2020.1.16",
+    "lxml>=4.9.3",
+    "requests>=2.31.0",
+]
+
+[project.scripts]
+browser-start = "browser_start:main"
+browser-nav = "browser_nav:main"
+browser-eval = "browser_eval:main"
+browser-pick = "browser_pick:main"
+browser-screenshot = "browser_screenshot:main"
+browser-content = "browser_content:main"
+browser-cookies = "browser_cookies:main"
+browser-search = "browser_search:main"
+browser-hn-scraper = "browser_hn_scraper:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
