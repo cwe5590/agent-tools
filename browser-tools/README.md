@@ -111,3 +111,16 @@ browser-search.js "climate change effects" -n 10
 browser-content.js https://relevant-article.com
 browser-content.js https://another-good-source.com
 ```
+
+## WSL Setup
+
+```bash
+# Install dependencies
+uv sync
+uv run playwright install chromium
+
+# Start Chrome with your profile
+killall -9 chrome 2>/dev/null
+rsync -a --delete ~/.config/google-chrome/ ~/.cache/chrome-debug/
+google-chrome --remote-debugging-port=9222 --user-data-dir="$HOME/.cache/chrome-debug" &
+```

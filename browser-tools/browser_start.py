@@ -24,7 +24,7 @@ def main():
     # Kill existing Chrome
     try:
         subprocess.run(
-            ["killall", "Google Chrome"],
+            ["killall", "-9", "chrome"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
@@ -34,31 +34,22 @@ def main():
     # Wait a bit for processes to fully die
     time.sleep(1)
     
-    # Setup profile directory
-    cache_dir = Path.home() / ".cache" / "scraping"
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    
+    # Setup profile directory - on WSL, use the default Chrome profile if --profile is set
     if use_profile:
-        # Sync profile with rsync (much faster on subsequent runs)
-        chrome_profile = Path.home() / "Library" / "Application Support" / "Google" / "Chrome"
-        try:
-            subprocess.run(
-                [
-                    "rsync",
-                    "-a",
-                    "--delete",
-                    f"{chrome_profile}/",
-                    f"{cache_dir}/",
-                ],
-                check=True,
-                capture_output=True,
-            )
-        except subprocess.CalledProcessError as e:
-            print(f"✗ Failed to sync profile: {e.stderr.decode()}", file=sys.stderr)
+        # Use the default Chrome profile location on Linux/WSL
+        chrome_profile = Path.home() / ".config" / "google-chrome" / "Default"
+        if not chrome_profile.exists():
+            print(f"✗ Chrome profile not found at {chrome_profile}", file=sys.stderr)
+            print("  Make sure Chrome is installed and you've logged in at least once", file=sys.stderr)
             sys.exit(1)
+        # Use the parent directory (google-chrome) as the user data dir
+        cache_dir = chrome_profile.parent
+    else:
+        cache_dir = Path.home() / ".cache" / "scraping"
+        cache_dir.mkdir(parents=True, exist_ok=True)
     
-    # Start Chrome in background
-    chrome_path = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    # Start Chrome in background - WSL uses google-chrome command
+    chrome_path = "google-chrome"
     subprocess.Popen(
         [
             chrome_path,
